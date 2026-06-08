@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMint — AI Digital Products</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7c6dfa;
+    --accent2: #4dffc3;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --danger: #ff6b6b;
+    --warn: #ffb347;
+    --success: #4dffc3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* NAV */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 2rem; border-bottom: 1px solid var(--border); background: rgba(10,10,15,0.95); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-btn { background: none; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+  .nav-btn:hover { color: var(--text); background: var(--surface2); }
+  .nav-btn.active { color: var(--text); background: var(--surface2); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STORE */
+  .hero { text-align: center; padding: 5rem 2rem 3rem; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 500px; height: 300px; background: radial-gradient(ellipse, rgba(124,109,250,0.15) 0%, transparent 70%); pointer-events: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(124,109,250,0.12); border: 1px solid rgba(124,109,250,0.3); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--accent); margin-bottom: 1.5rem; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 17px; color: var(--muted); max-width: 500px; margin: 0 auto 2rem; line-height: 1.6; }
+  .hero-cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-main { background: var(--accent); color: #fff; border: none; padding: 12px 28px; border-radius: 10px; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.2s; }
+  .btn-main:hover { background: #6a5ce8; transform: translateY(-1px); }
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--text); padding: 12px 28px; border-radius: 10px; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.2s; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: var(--surface); }
+
+  /* PRODUCTS */
+  .products-section { padding: 1rem 2rem 4rem; max-width: 960px; margin: 0 auto; }
+  .section-label { font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5rem; }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .product-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); opacity: 0; transition: opacity 0.2s; }
+  .product-card:hover { border-color: rgba(124,109,250,0.3); transform: translateY(-3px); }
+  .product-card:hover::before { opacity: 1; }
+  .product-icon { font-size: 28px; margin-bottom: 14px; }
+  .product-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+  .product-desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+  .product-price { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+  .product-price small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .card-btn { width: 100%; padding: 10px; background: rgba(124,109,250,0.12); border: 1px solid rgba(124,109,250,0.25); border-radius: 8px; color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .card-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* CHECKOUT */
+  .checkout-wrap { max-width: 500px; margin: 3rem auto; padding: 0 1.5rem; }
+  .back-btn { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 0 0 1.5rem; display: flex; align-items: center; gap: 6px; font-family: 'DM Sans', sans-serif; }
+  .back-btn:hover { color: var(--text); }
+  .checkout-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+  .checkout-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; margin-bottom: 6px; }
+  .checkout-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .field input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; }
+  .field input:focus { border-color: rgba(124,109,250,0.5); }
+  .zelle-box { background: rgba(77,255,195,0.05); border: 1px solid rgba(77,255,195,0.2); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .zelle-label { font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent2); margin-bottom: 10px; }
+  .zelle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .zelle-key { font-size: 13px; color: var(--muted); }
+  .zelle-val { font-size: 13px; color: var(--text); font-weight: 500; }
+  .zelle-amount { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--accent2); margin-top: 8px; }
+  .zelle-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .submit-btn { width: 100%; padding: 13px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s; }
+  .submit-btn:hover { background: #6a5ce8; }
+  .confirm-box { text-align: center; padding: 2rem 0; }
+  .confirm-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(77,255,195,0.1); border: 1px solid rgba(77,255,195,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 28px; }
+  .confirm-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; margin-bottom: 8px; }
+  .confirm-text { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  /* GENERATE */
+  .gen-wrap { max-width: 640px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .gen-header { margin-bottom: 2rem; }
+  .gen-header h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 6px; }
+  .gen-header p { font-size: 14px; color: var(--muted); }
+  .type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .chip { padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; cursor: pointer; color: var(--muted); background: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .chip:hover { border-color: rgba(124,109,250,0.4); color: var(--text); }
+  .chip.active { background: rgba(124,109,250,0.15); border-color: rgba(124,109,250,0.4); color: var(--accent); }
+  .gen-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .gen-card label { display: block; font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .gen-card input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 1rem; transition: border-color 0.2s; }
+  .gen-card input:focus { border-color: rgba(124,109,250,0.5); }
+  .progress-wrap { margin-top: 1rem; }
+  .progress-track { background: var(--surface2); border-radius: 20px; height: 4px; overflow: hidden; }
+  .progress-fill { height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 20px; transition: width 0.3s; }
+  .progress-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .output-box { background: var(--surface2); border-radius: 10px; padding: 1.25rem; font-size: 13px; color: var(--text); line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+  .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .output-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  .copy-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; padding: 5px 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .copy-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* DASHBOARD */
+  .dash-wrap { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .dash-wrap h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 1.5rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.25rem; }
+  .stat-label { font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-val { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+  .stat-tag { font-size: 11px; margin-top: 4px; }
+  .tag-green { color: var(--accent2); }
+  .tag-warn { color: var(--warn); }
+  .tag-muted { color: var(--muted); }
+  .goal-bar-wrap { background: var(--surface2); border-radius: 20px; height: 8px; overflow: hidden; margin-top: 6px; }
+  .goal-bar { height: 8px; border-radius: 20px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .orders-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+  .order-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 13px; }
+  .order-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+  .order-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-family: 'Syne', sans-serif; font-weight: 600; }
+  .badge-paid { background: rgba(77,255,195,0.1); color: var(--accent2); border: 1px solid rgba(77,255,195,0.2); }
+  .badge-pending { background: rgba(255,179,71,0.1); color: var(--warn); border: 1px solid rgba(255,179,71,0.2); }
+
+  /* SETTINGS */
+  .settings-wrap { max-width: 500px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .settings-wrap h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 1.5rem; }
+  .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .settings-card h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 1rem; }
+  .save-btn { width: 100%; padding: 11px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s; }
+  .save-btn:hover { background: #6a5ce8; }
+  .save-msg { font-size: 12px; color: var(--accent2); margin-top: 8px; display: none; }
+  .tips-list { font-size: 13px; color: var(--muted); line-height: 2; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.15); border-top: 2px solid #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    nav { padding: 1rem; }
+    .nav-btn { padding: 6px 10px; font-size: 12px; }
+    .hero { padding: 3rem 1rem 2rem; }
+    .products-section, .gen-wrap, .dash-wrap, .settings-wrap { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="logo-dot"></span> StudyMint</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('store')">Store</button>
+    <button class="nav-btn" onclick="showPage('generate')">Generate</button>
+    <button class="nav-btn" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('settings')">Settings</button>
+  </div>
+</nav>
+
+<!-- STORE -->
+<div id="page-store" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-powered · instant delivery</div>
+    <h1>Digital products<br><span>built by AI</span>, for you</h1>
+    <p>Get custom ebooks, study guides, exam kits & templates — generated in seconds, delivered instantly.</p>
+    <div class="hero-cta">
+      <button class="btn-main" onclick="document.querySelector('.products-section').scrollIntoView({behavior:'smooth'})">Browse products</button>
+      <button class="btn-ghost" onclick="showPage('generate')">Try the generator</button>
+    </div>
+  </div>
+  <div class="products-section">
+    <div class="section-label">Choose your product</div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-icon">📘</div>
+        <div class="product-name">Custom ebook</div>
+        <div class="product-desc">Full 20–30 page ebook on any topic — structured chapters, AI-written & formatted.</div>
+        <div class="product-price">$29 <small>/ ebook</small></div>
+        <button class="card-btn" onclick="startCheckout('Custom ebook','29')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">📝</div>
+        <div class="product-name">Study guide pack</div>
+        <div class="product-desc">Comprehensive study guide for any subject — key concepts, summaries & flashcards.</div>
+        <div class="product-price">$19 <small>/ guide</small></div>
+        <button class="card-btn" onclick="startCheckout('Study guide pack','19')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🗂️</div>
+        <div class="product-name">Template bundle</div>
+        <div class="product-desc">10 professional templates — resumes, business plans, proposals, emails & more.</div>
+        <div class="product-price">$39 <small>/ bundle</small></div>
+        <button class="card-btn" onclick="startCheckout('Template bundle','39')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🧠</div>
+        <div class="product-name">Exam prep kit</div>
+        <div class="product-desc">Practice questions, answer explanations & cheat sheets for any exam or course.</div>
+        <div class="product-price">$24 <small>/ kit</small></div>
+        <button class="card-btn" onclick="startCheckout('Exam prep kit','24')">Get this →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="page-checkout" class="page">
+  <div class="checkout-wrap">
+    <button class="back-btn" onclick="showPage('store')">← Back to store</button>
+    <div class="checkout-card">
+      <div class="checkout-title" id="checkout-title">Checkout</div>
+      <div class="checkout-sub">Fill in your info, send payment via Zelle, then click confirm.</div>
+      <div class="divider"></div>
+      <div id="checkout-form">
+        <div class="field"><label>Your name</label><input type="text" id="buyer-name" placeholder="e.g. Alex Johnson" /></div>
+        <div class="field"><label>Email — product delivered here</label><input type="email" id="buyer-email" placeholder="you@email.com" /></div>
+        <div class="field"><label>Product topic / subject</label><input type="text" id="product-topic" placeholder="e.g. Machine learning basics" /></div>
+        <div class="divider"></div>
+        <div class="zelle-box">
+          <div class="zelle-label">⚡ Pay via Zelle</div>
+          <div class="zelle-row"><span class="zelle-key">Send to:</span><span class="zelle-val" id="zelle-display">—</span></div>
+          <div class="zelle-row"><span class="zelle-key">Owner:</span><span class="zelle-val" id="owner-display">—</span></div>
+          <div class="zelle-amount" id="checkout-amount">$29</div>
+          <div class="zelle-note">Include your email address in the Zelle payment note so we can match your order.</div>
+        </div>
+        <button class="submit-btn" onclick="submitOrder()">I've sent payment — confirm my order</button>
+      </div>
+      <div id="checkout-confirm" style="display:none">
+        <div class="confirm-box">
+          <div class="confirm-circle">✓</div>
+          <div class="confirm-title">Order received!</div>
+          <div class="confirm-text">Once your Zelle payment clears, your AI-generated product will be ready. Check your email, or head to the Generate tab to preview it now.</div>
+          <button class="btn-main" onclick="showPage('generate')">Go to Generate →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATE -->
+<div id="page-generate" class="page">
+  <div class="gen-wrap">
+    <div class="gen-header">
+      <h2>AI product generator</h2>
+      <p>Select a product type, enter a topic, and get a full AI-generated product in seconds.</p>
+    </div>
+    <div class="gen-card">
+      <label>Product type</label>
+      <div class="type-chips">
+        <button class="chip active" onclick="selectChip(this,'ebook')">Ebook</button>
+        <button class="chip" onclick="selectChip(this,'study guide')">Study guide</button>
+        <button class="chip" onclick="selectChip(this,'template bundle')">Templates</button>
+        <button class="chip" onclick="selectChip(this,'exam prep kit')">Exam prep</button>
+      </div>
+      <label>Topic</label>
+      <input type="text" id="gen-topic" placeholder="e.g. Personal finance for college students" />
+      <button class="submit-btn" id="gen-btn" onclick="generateProduct()">Generate product</button>
+      <div class="progress-wrap" id="gen-progress" style="display:none">
+        <div class="progress-track"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+        <div class="progress-label" id="gen-status">Starting AI...</div>
+      </div>
+    </div>
+    <div class="gen-card" id="output-card" style="display:none">
+      <div class="output-header">
+        <div class="output-title" id="output-label">Your product</div>
+        <button class="copy-btn" onclick="copyOutput()">Copy</button>
+      </div>
+      <div class="output-box" id="gen-output"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="dash-wrap">
+    <h2>Owner dashboard</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">This month</div>
+        <div class="stat-val">$2,847</div>
+        <div class="stat-tag tag-green">↑ +34% vs last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total orders</div>
+        <div class="stat-val">94</div>
+        <div class="stat-tag tag-muted">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Zelle</div>
+        <div class="stat-val">$87</div>
+        <div class="stat-tag tag-warn">3 unconfirmed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Goal: $24k/mo</div>
+        <div class="stat-val">12%</div>
+        <div class="goal-bar-wrap"><div class="goal-bar" style="width:12%"></div></div>
+      </div>
+    </div>
+    <div class="orders-title">Recent orders</div>
+    <div class="order-list" id="order-list">
+      <div class="order-row"><div><div class="order-name">Custom ebook</div><div class="order-meta">alex@gmail.com · Machine learning basics</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:'Syne',sans-serif;font-weight:700">$29</span><span class="badge badge-paid">Paid</span></div></div>
+      <div class="order-row"><div><div class="order-name">Study guide pack</div><div class="order-meta">jordan@yahoo.com · US History</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:'Syne',sans-serif;font-weight:700">$19</span><span class="badge badge-paid">Paid</span></div></div>
+      <div class="order-row"><div><div class="order-name">Template bundle</div><div class="order-meta">maya@outlook.com · Business resume</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:'Syne',sans-serif;font-weight:700">$39</span><span class="badge badge-pending">Pending</span></div></div>
+      <div class="order-row"><div><div class="order-name">Exam prep kit</div><div class="order-meta">sam@gmail.com · Biology 101</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:'Syne',sans-serif;font-weight:700">$24</span><span class="badge badge-paid">Paid</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+  <div class="settings-wrap">
+    <h2>Settings</h2>
+    <div class="settings-card">
+      <h3>Your Zelle info</h3>
+      <div class="field"><label>Your Zelle email or phone number</label><input type="text" id="zelle-input" placeholder="your@email.com or +1 (555) 000-0000" /></div>
+      <div class="field"><label>Your name (shown to buyers)</label><input type="text" id="owner-name" placeholder="e.g. StudyMint Store" /></div>
+      <button class="save-btn" onclick="saveSettings()">Save settings</button>
+      <div class="save-msg" id="save-msg">✓ Saved! Your Zelle info is now live on checkout.</div>
+    </div>
+    <div class="settings-card">
+      <h3>How to hit $24k/month</h3>
+      <div class="tips-list">
+        <div>1. Post store link daily on TikTok, Instagram Reels & Reddit</div>
+        <div>2. Target niche audiences (pre-med, law school, coding bootcamp)</div>
+        <div>3. Offer bundles to raise average order value to $50+</div>
+        <div>4. Collect testimonials and repost as social proof</div>
+        <div>5. You need ~828 sales/month at avg $29 to hit the goal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedType = 'ebook';
+  let checkoutProduct = '';
+  let checkoutPrice = '';
+  let zelleInfo = localStorage.getItem('zelle_email') || '';
+  let ownerName = localStorage.getItem('owner_name') || '';
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const btns = document.querySelectorAll('.nav-btn');
+    btns.forEach(b => { if (b.textContent.toLowerCase().trim().startsWith(name.slice(0,4))) b.classList.add('active'); });
+  }
+
+  function startCheckout(product, price) {
+    checkoutProduct = product;
+    checkoutPrice = price;
+    document.getElementById('checkout-title').textContent = product + ' — $' + price;
+    document.getElementById('checkout-amount').textContent = '$' + price;
+    document.getElementById('zelle-display').textContent = zelleInfo || 'Set in Settings tab';
+    document.getElementById('owner-display').textContent = ownerName || 'Set in Settings tab';
+    document.getElementById('checkout-form').style.display = 'block';
+    document.getElementById('checkout-confirm').style.display = 'none';
+    showPage('checkout');
+  }
+
+  function submitOrder() {
+    const name = document.getElementById('buyer-name').value.trim();
+    const email = document.getElementById('buyer-email').value.trim();
+    const topic = document.getElementById('product-topic').value.trim();
+    if (!name || !email || !topic) { alert('Please fill in all fields.'); return; }
+    document.getElementById('checkout-form').style.display = 'none';
+    document.getElementById('checkout-confirm').style.display = 'block';
+    const row = document.createElement('div');
+    row.className = 'order-row';
+    row.innerHTML = '<div><div class="order-name">' + checkoutProduct + '</div><div class="order-meta">' + email + ' · ' + topic + '</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:\'Syne\',sans-serif;font-weight:700">$' + checkoutPrice + '</span><span class="badge badge-pending">Pending</span></div>';
+    const list = document.getElementById('order-list');
+    list.insertBefore(row, list.firstChild);
+  }
+
+  function selectChip(el, type) {
+    document.querySelectorAll('.type-chips .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedType = type;
+  }
+
+  async function generateProduct() {
+    const topic = document.getElementById('gen-topic').value.trim();
+    if (!topic) { alert('Please enter a topic first.'); return; }
+    const btn = document.getElementById('gen-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Generating...';
+    document.getElementById('gen-progress').style.display = 'block';
+    document.getElementById('output-card').style.display = 'none';
+    let pct = 0;
+    const steps = ['Researching topic...', 'Building outline...', 'Writing content...', 'Formatting output...'];
+    let si = 0;
+    const iv = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 14, 88);
+      document.getElementById('pbar').style.width = Math.round(pct) + '%';
+      if (si < steps.length - 1 && pct > (si + 1) * 22) si++;
+      document.getElementById('gen-status').textContent = steps[si];
+    }, 400);
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: 'You are an expert content creator. Generate a high-quality digital product: a ' + selectedType + ' on the topic: "' + topic + '". Include a title, table of contents (5-7 sections), and write the first 2 full sections in detail. Format it cleanly with clear headings. Make it genuinely useful and professional.' }]
+        })
+      });
+      const data = await res.json();
+      clearInterval(iv);
+      document.getElementById('pbar').style.width = '100%';
+      document.getElementById('gen-status').textContent = 'Done!';
+      const text = data.content && data.content[0] ? data.content[0].text : 'Error generating. Please try again.';
+      document.getElementById('output-label').textContent = selectedType.charAt(0).toUpperCase() + selectedType.slice(1) + ': ' + topic;
+      document.getElementById('gen-output').textContent = text;
+      document.getElementById('output-card').style.display = 'block';
+    } catch(e) {
+      clearInterval(iv);
+      document.getElementById('gen-output').textContent = 'Error: ' + e.message;
+      document.getElementById('output-card').style.display = 'block';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Generate product';
+  }
+
+  function copyOutput() {
+    navigator.clipboard.writeText(document.getElementById('gen-output').textContent);
+  }
+
+  function saveSettings() {
+    zelleInfo = document.getElementById('zelle-input').value.trim();
+    ownerName = document.getElementById('owner-name').value.trim();
+    localStorage.setItem('zelle_email', zelleInfo);
+    localStorage.setItem('owner_name', ownerName);
+    const msg = document.getElementById('save-msg');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 3000);
+  }
+
+  if (zelleInfo) document.getElementById('zelle-input').value = zelleInfo;
+  if (ownerName) document.getElementById('owner-name').value = ownerName;
+</script>
+</body>
+</html>

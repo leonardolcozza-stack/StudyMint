@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMint — AI Digital Products</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:rgba(255,255,255,0.08);--accent:#7c6dfa;--accent2:#4dffc3;--text:#f0f0f8;--muted:#8888aa;--warn:#ffb347;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  h1,h2,h3{font-family:'Syne',sans-serif;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;border-bottom:1px solid var(--border);background:rgba(10,10,15,0.95);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .page{display:none;}.page.active{display:block;}
+  .hero{text-align:center;padding:5rem 2rem 3rem;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(124,109,250,0.15) 0%,transparent 70%);pointer-events:none;}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,109,250,0.12);border:1px solid rgba(124,109,250,0.3);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--accent);margin-bottom:1.5rem;font-family:'Syne',sans-serif;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;}
+  .hero h1{font-size:clamp(32px,5vw,56px);font-weight:800;line-height:1.1;margin-bottom:1rem;letter-spacing:-0.02em;}
+  .hero h1 span{color:var(--accent);}
+  .hero p{font-size:17px;color:var(--muted);max-width:500px;margin:0 auto 2rem;line-height:1.6;}
+  .products-section{padding:1rem 2rem 4rem;max-width:960px;margin:0 auto;}
+  .section-label{font-size:12px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;}
+  .product-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;transition:all 0.25s;position:relative;overflow:hidden;}
+  .product-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity 0.2s;}
+  .product-card:hover{border-color:rgba(124,109,250,0.3);transform:translateY(-3px);}
+  .product-card:hover::before{opacity:1;}
+  .product-icon{font-size:28px;margin-bottom:14px;}
+  .product-name{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:8px;}
+  .product-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px;}
+  .product-price{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:14px;}
+  .product-price small{font-size:13px;font-weight:400;color:var(--muted);}
+  .card-btn{width:100%;padding:10px;background:rgba(124,109,250,0.12);border:1px solid rgba(124,109,250,0.25);border-radius:8px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s;}
+  .card-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .checkout-wrap{max-width:500px;margin:3rem auto;padding:0 1.5rem;}
+  .back-btn{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 0 1.5rem;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;}
+  .back-btn:hover{color:var(--text);}
+  .checkout-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;}
+  .checkout-title{font-family:'Syne',sans-serif;font-weight:700;font-size:20px;margin-bottom:6px;}
+  .checkout-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem;}
+  .divider{height:1px;background:var(--border);margin:1.25rem 0;}
+  .field{margin-bottom:1rem;}
+  .field label{display:block;font-size:12px;font-family:'Syne',sans-serif;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+  .field input:focus{border-color:rgba(124,109,250,0.5);}
+  .zelle-box{background:rgba(77,255,195,0.05);border:1px solid rgba(77,255,195,0.2);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;}
+  .zelle-label{font-size:11px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:10px;}
+  .zelle-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .zelle-key{font-size:13px;color:var(--muted);}
+  .zelle-val{font-size:13px;color:var(--text);font-weight:500;}
+  .zelle-amount{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);margin-top:8px;}
+  .zelle-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+  .submit-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.2s;}
+  .submit-btn:hover{background:#6a5ce8;}
+  .submit-btn:disabled{opacity:0.6;cursor:not-allowed;}
+  .confirm-box{text-align:center;padding:2rem 0;}
+  .confirm-circle{width:64px;height:64px;border-radius:50%;background:rgba(77,255,195,0.1);border:1px solid rgba(77,255,195,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:28px;}
+  .confirm-title{font-family:'Syne',sans-serif;font-weight:700;font-size:20px;margin-bottom:8px;}
+  .confirm-text{font-size:14px;color:var(--muted);line-height:1.6;}
+  .firebase-notice{background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--warn);margin-bottom:1rem;display:none;}
+  .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,0.3);border-top:2px solid #fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media(max-width:600px){nav{padding:1rem;}.hero{padding:3rem 1rem 2rem;}.products-section,.checkout-wrap{padding-left:1rem;padding-right:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="logo-dot"></span> StudyMint</div>
+</nav>
+
+<div id="page-store" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-powered · instant delivery</div>
+    <h1>Digital products<br><span>built by AI</span>, for you</h1>
+    <p>Get custom ebooks, study guides, exam kits & templates — generated by AI, delivered to your email.</p>
+  </div>
+  <div class="products-section">
+    <div class="section-label">Choose your product</div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-icon">📘</div>
+        <div class="product-name">Custom ebook</div>
+        <div class="product-desc">Full 20–30 page ebook on any topic — structured chapters, AI-written & formatted.</div>
+        <div class="product-price">$29 <small>/ ebook</small></div>
+        <button class="card-btn" onclick="startCheckout('Custom ebook','29')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">📝</div>
+        <div class="product-name">Study guide pack</div>
+        <div class="product-desc">Comprehensive study guide for any subject — key concepts, summaries & flashcards.</div>
+        <div class="product-price">$19 <small>/ guide</small></div>
+        <button class="card-btn" onclick="startCheckout('Study guide pack','19')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🗂️</div>
+        <div class="product-name">Template bundle</div>
+        <div class="product-desc">10 professional templates — resumes, business plans, proposals, emails & more.</div>
+        <div class="product-price">$39 <small>/ bundle</small></div>
+        <button class="card-btn" onclick="startCheckout('Template bundle','39')">Get this →</button>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🧠</div>
+        <div class="product-name">Exam prep kit</div>
+        <div class="product-desc">Practice questions, answer explanations & cheat sheets for any exam or course.</div>
+        <div class="product-price">$24 <small>/ kit</small></div>
+        <button class="card-btn" onclick="startCheckout('Exam prep kit','24')">Get this →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-checkout" class="page">
+  <div class="checkout-wrap">
+    <button class="back-btn" onclick="showPage('store')">← Back to store</button>
+    <div class="checkout-card">
+      <div class="checkout-title" id="checkout-title">Checkout</div>
+      <div class="checkout-sub">Fill in your info, send payment via Zelle, then confirm below.</div>
+      <div class="firebase-notice" id="fb-notice">⚠️ Firebase not configured yet. Orders will not be saved until setup is complete.</div>
+      <div class="divider"></div>
+      <div id="checkout-form">
+        <div class="field"><label>Your name</label><input type="text" id="buyer-name" placeholder="e.g. Alex Johnson"/></div>
+        <div class="field"><label>Email — product delivered here</label><input type="email" id="buyer-email" placeholder="you@email.com"/></div>
+        <div class="field"><label>Product topic / subject</label><input type="text" id="product-topic" placeholder="e.g. Machine learning basics"/></div>
+        <div class="divider"></div>
+        <div class="zelle-box">
+          <div class="zelle-label">⚡ Pay via Zelle</div>
+          <div class="zelle-row"><span class="zelle-key">Send to:</span><span class="zelle-val" id="zelle-display">Loading...</span></div>
+          <div class="zelle-row"><span class="zelle-key">Name:</span><span class="zelle-val" id="owner-display">Loading...</span></div>
+          <div class="zelle-amount" id="checkout-amount">$29</div>
+          <div class="zelle-note">Include your email in the Zelle note so we can match your order.</div>
+        </div>
+        <button class="submit-btn" id="submit-btn" onclick="submitOrder()">I've sent payment — confirm my order</button>
+      </div>
+      <div id="checkout-confirm" style="display:none">
+        <div class="confirm-box">
+          <div class="confirm-circle">✓</div>
+          <div class="confirm-title">Order received!</div>
+          <div class="confirm-text">Once your Zelle payment is verified, your AI-generated product will be emailed to you. Usually within a few minutes!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getFirestore, collection, addDoc, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  // ============================================================
+  // PASTE YOUR FIREBASE CONFIG HERE (from admin Settings tab)
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+  // ============================================================
+
+  let db = null;
+  let checkoutProduct = '', checkoutPrice = '';
+
+  async function init() {
+    if (!firebaseConfig.projectId) {
+      document.getElementById('fb-notice').style.display = 'block';
+      document.getElementById('zelle-display').textContent = 'Setup pending';
+      document.getElementById('owner-display').textContent = 'Setup pending';
+      return;
+    }
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      // Load Zelle info saved by admin
+      const snap = await getDoc(doc(db, 'settings', 'store'));
+      if (snap.exists()) {
+        const d = snap.data();
+        document.getElementById('zelle-display').textContent = d.zelle || 'Not set';
+        document.getElementById('owner-display').textContent = d.owner || 'StudyMint';
+      }
+    } catch(e) {
+      console.error('Firebase init error', e);
+    }
+  }
+
+  window.showPage = function(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+  }
+
+  window.startCheckout = function(product, price) {
+    checkoutProduct = product; checkoutPrice = price;
+    document.getElementById('checkout-title').textContent = product + ' — $' + price;
+    document.getElementById('checkout-amount').textContent = '$' + price;
+    document.getElementById('checkout-form').style.display = 'block';
+    document.getElementById('checkout-confirm').style.display = 'none';
+    document.getElementById('buyer-name').value = '';
+    document.getElementById('buyer-email').value = '';
+    document.getElementById('product-topic').value = '';
+    window.showPage('checkout');
+  }
+
+  window.submitOrder = async function() {
+    const name = document.getElementById('buyer-name').value.trim();
+    const email = document.getElementById('buyer-email').value.trim();
+    const topic = document.getElementById('product-topic').value.trim();
+    if (!name || !email || !topic) { alert('Please fill in all fields.'); return; }
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Saving order...';
+    try {
+      if (db) {
+        await addDoc(collection(db, 'orders'), {
+          name, email, topic,
+          product: checkoutProduct,
+          price: checkoutPrice,
+          status: 'pending',
+          time: new Date().toISOString()
+        });
+      }
+      document.getElementById('checkout-form').style.display = 'none';
+      document.getElementById('checkout-confirm').style.display = 'block';
+    } catch(e) {
+      alert('Error saving order: ' + e.message);
+      btn.disabled = false;
+      btn.textContent = "I've sent payment — confirm my order";
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
